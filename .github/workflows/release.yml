@@ -104,6 +104,15 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-on-failure: true
       - run: cargo install cargo-packager --version 0.11.8 --locked
+      # cargo-packager 0.11.8 reuses cached tools, but downloads AppRun with mode
+      # 0764. With the runner's umask it lands in the AppImage as owner-executable only.
+      - name: Install the AppImage launcher with executable permissions
+        if: runner.os == 'Linux'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o AppRun-x86_64 https://github.com/tauri-apps/binary-releases/releases/download/apprun-old/AppRun-x86_64
+          echo 'f30140a43a0a59e46db21bdefdf749b9e9f2c6946e92afabbacf98b8ae73fb4f  AppRun-x86_64' | sha256sum --check
+          install -Dm755 AppRun-x86_64 "${XDG_CACHE_HOME:-$HOME/.cache}/.cargo-packager/AppImage/AppRun-x86_64"
       - run: cargo xtask package --profile release --target ${{ matrix.target }}
       - uses: actions/upload-artifact@v7
         with:
