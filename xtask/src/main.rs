@@ -186,9 +186,9 @@ fn icons(root: &Path) -> Result<(), String> {
     }
     let svg = fs::read(root.join("assets/app-icon.svg")).map_err(|e| e.to_string())?;
     let raster = egui_extras::image::load_svg_bytes(&svg, &Default::default())?;
-    let bytes: Vec<u8> = raster.pixels.iter().flat_map(|p| p.to_array()).collect();
+    let bytes: Vec<u8> = raster.pixels().iter().flat_map(|p| p.to_array()).collect();
     let image =
-        image::RgbaImage::from_raw(raster.size[0] as u32, raster.size[1] as u32, bytes).ok_or("invalid app icon")?;
+        image::RgbaImage::from_raw(raster.width() as u32, raster.height() as u32, bytes).ok_or("invalid app icon")?;
     image.save(png).map_err(|e| e.to_string())?;
     image::imageops::resize(&image, 256, 256, image::imageops::FilterType::Lanczos3)
         .save(ico)

@@ -95,7 +95,7 @@ impl Platform {
             let (tx, events) = std::sync::mpsc::channel();
             let ctx = cc.egui_ctx.clone();
             let edit_ids = edits.clone();
-            muda::MenuEvent::set_event_handler(Some(move |event: muda::MenuEvent| {
+            muda::MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |event| {
                 let paste = if matches!(edit_ids.get(&event.id), Some(Edit::Paste)) {
                     arboard::Clipboard::new().and_then(|mut c| c.get_text()).ok()
                 } else {
@@ -103,7 +103,7 @@ impl Platform {
                 };
                 let _ = tx.send((event, paste));
                 ctx.request_repaint();
-            }));
+            })));
             Self {
                 view,
                 _menu: menu,
