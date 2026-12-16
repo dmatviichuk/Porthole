@@ -121,7 +121,7 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           arch=${TARGET%%-*}
-          lipo -verify_arch "${arch/aarch64/arm64}" "target/$TARGET/release/porthole"
+          lipo "target/$TARGET/release/porthole" -verify_arch "${arch/aarch64/arm64}"
       - uses: actions/upload-artifact@v7
         with:
           name: porthole-${{ matrix.target }}
