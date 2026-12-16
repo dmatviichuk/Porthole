@@ -3476,7 +3476,7 @@ dependencies = [
 
 [[package]]
 name = "porthole"
-version = "2.2.3"
+version = "2.2.4"
 dependencies = [
  "arboard",
  "chrono",
@@ -3506,7 +3506,7 @@ dependencies = [
 
 [[package]]
 name = "porthole-kubernetes"
-version = "2.2.3"
+version = "2.2.4"
 dependencies = [
  "directories",
  "futures",
@@ -5704,7 +5704,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "2.2.3"
+version = "2.2.4"
 dependencies = [
  "egui_extras",
  "image",

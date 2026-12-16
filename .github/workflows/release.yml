@@ -72,11 +72,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Cross-compile on Intel so ARM runner shortages cannot block publication.
           - name: macOS (Apple silicon)
-            runner: macos-latest
+            runner: macos-26-intel
             target: aarch64-apple-darwin
           - name: macOS (Intel)
-            runner: macos-latest
+            runner: macos-26-intel
             target: x86_64-apple-darwin
           - name: Linux
             runner: ubuntu-24.04
@@ -114,6 +115,13 @@ jobs:
           echo 'f30140a43a0a59e46db21bdefdf749b9e9f2c6946e92afabbacf98b8ae73fb4f  AppRun-x86_64' | sha256sum --check
           install -Dm755 AppRun-x86_64 "${XDG_CACHE_HOME:-$HOME/.cache}/.cargo-packager/AppImage/AppRun-x86_64"
       - run: cargo xtask package --profile release --target ${{ matrix.target }}
+      - name: Verify macOS binary architecture
+        if: runner.os == 'macOS'
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          arch=${TARGET%%-*}
+          lipo -verify_arch "${arch/aarch64/arm64}" "target/$TARGET/release/porthole"
       - uses: actions/upload-artifact@v7
         with:
           name: porthole-${{ matrix.target }}
